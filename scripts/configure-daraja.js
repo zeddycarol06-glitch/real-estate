@@ -137,9 +137,8 @@ const main = async () => {
         text = setEnvValue(text, 'DARAJA_ENV', 'sandbox');
     }
 
-    const temporaryPath = `${envPath}.tmp`;
-    fs.writeFileSync(temporaryPath, text, { mode: 0o600 });
-    fs.renameSync(temporaryPath, envPath);
+    /* .env may be a OneDrive reparse point; write in place rather than rename. */
+    fs.writeFileSync(envPath, text, { mode: 0o600 });
 
     console.log('\nCredentials saved to .env (values hidden).');
     console.log('No restart needed. Verify with: npm run mpesa:check');

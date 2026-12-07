@@ -29,8 +29,9 @@ const setCallback = (host) => {
     const pattern = /^\s*DARAJA_CALLBACK_URL\s*=.*$/m;
     const line = `DARAJA_CALLBACK_URL=${callback}`;
     text = pattern.test(text) ? text.replace(pattern, line) : `${text.replace(/\s*$/, '')}\n${line}\n`;
-    fs.writeFileSync(`${envPath}.tmp`, text, { mode: 0o600 });
-    fs.renameSync(`${envPath}.tmp`, envPath);
+    /* .env is a OneDrive reparse point here; replacing it with rename fails
+       with EPERM, so write the contents in place instead. */
+    fs.writeFileSync(envPath, text, { mode: 0o600 });
     return callback;
 };
 
